@@ -9,7 +9,8 @@ connectDB();
 const app = express();
 const allowedOriginPatterns = [
 	/^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/,
-	/^https:\/\/([a-z0-9-]+\.)*onrender\.com$/
+	/^https:\/\/([a-z0-9-]+\.)*onrender\.com$/,
+	/^https:\/\/([a-z0-9-]+\.)*vercel\.app$/
 ];
 const extraOrigins = String(process.env.ALLOWED_ORIGINS || "")
 	.split(",")

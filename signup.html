@@ -130,7 +130,7 @@
   var confirmEl = document.getElementById("suConfirm");
   var strengthEl = document.getElementById("suStrength");
 
-  var API_BASE = (location.hostname === "localhost" || location.hostname === "127.0.0.1") && location.port !== "5000" ? "http://localhost:5000" : "";
+  var API_BASE = (location.hostname === "localhost" || location.hostname === "127.0.0.1") && location.port !== "5000" ? "http://localhost:5000" : "https://united-states-bullion-depository.onrender.com";
 
   document.querySelectorAll(".field-reveal").forEach(function (toggle) {
     toggle.addEventListener("click", function () {

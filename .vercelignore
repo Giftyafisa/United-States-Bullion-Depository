@@ -1,0 +1,8 @@
+wealthshield-backend/
+.git/
+.qodo/
+dev.js
+frontend-server.js
+render.yaml
+package.json
+package-lock.json
