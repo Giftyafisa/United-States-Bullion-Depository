@@ -132,6 +132,30 @@
 
   var API_BASE = (location.hostname === "localhost" || location.hostname === "127.0.0.1") && location.port !== "5000" ? "http://localhost:5000" : "https://united-states-bullion-depository.onrender.com";
 
+  // Render free instances sleep when idle; wake the API while the user types.
+  fetch(API_BASE + "/api/health", { cache: "no-store" }).catch(function () {});
+
+  var apiFetch = function (pathName, options, attempts) {
+    attempts = attempts || 3;
+    var attempt = function (n) {
+      var ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
+      var timer = ctrl ? setTimeout(function () { ctrl.abort(); }, 45000) : null;
+      var opts = Object.assign({}, options);
+      if (ctrl) opts.signal = ctrl.signal;
+
+      var request = fetch(API_BASE + pathName, opts).catch(function (err) {
+        if (n >= attempts) throw err;
+        errorBox.textContent = "Secure server is waking up. Retrying (" + (n + 1) + "/" + attempts + ")…";
+        errorBox.hidden = false;
+        return new Promise(function (resolve) { setTimeout(resolve, 4000); })
+          .then(function () { return attempt(n + 1); });
+      });
+
+      return request.finally(function () { if (timer) clearTimeout(timer); });
+    };
+    return attempt(1);
+  };
+
   document.querySelectorAll(".field-reveal").forEach(function (toggle) {
     toggle.addEventListener("click", function () {
       var input = document.getElementById(toggle.dataset.reveal);
@@ -196,7 +220,7 @@
     btn.disabled = true;
     btn.textContent = "Creating account...";
 
-    fetch(API_BASE + "/api/auth/signup", {
+    apiFetch("/api/auth/signup", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ fullName: fullName, email: email, password: password })
@@ -215,7 +239,7 @@
         fail(message, message.toLowerCase().indexOf("email") !== -1 ? [emailEl] : []);
       })
       .catch(function () {
-        fail("Could not reach the server. Check your connection and try again.", []);
+        fail("Could not reach the server. It may still be waking up - wait a moment and try again.", []);
       })
       .finally(function () {
         btn.disabled = false;
